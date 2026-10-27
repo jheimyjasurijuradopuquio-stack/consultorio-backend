@@ -1,0 +1,16 @@
+# ===================================================================
+# Plantilla de Configuración Local Opcional
+# ===================================================================
+# Si tu MariaDB requiere usuario o contraseña distintos a 'root' y vacía,
+# puedes renombrar o copiar este archivo como 'application-local.properties'
+# (este nombre está protegido en .gitignore para no subirse a GitHub).
+#
+# Para activarlo al ejecutar la app, puedes usar:
+# ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+# ===================================================================
+
+# DB_HOST=localhost
+# DB_PORT=3306
+# DB_NAME=consultorio
+# DB_USER=root
+# DB_PASSWORD=tu_password_local_aqui

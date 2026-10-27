@@ -1,0 +1,441 @@
+{
+	"info": {
+		"_postman_id": "c1f7a83d-82d1-4cb5-b44e-9b2f481e194a",
+		"name": "Consultorio Dental API",
+		"description": "Colección completa de pruebas para la API REST del Consultorio Dental.\nDesarrollada con Java 21, Spring Boot y MariaDB.\n\nContiene pruebas para las 5 operaciones obligatorias (GET, GET por ID, POST, PUT, DELETE) y validación de errores HTTP 400 y 404.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Listar todas las citas",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code es 200 OK\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Retorna un arreglo de citas\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(Array.isArray(jsonData)).to.be.true;",
+							"    pm.expect(jsonData.length).to.be.at.least(20);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/api/citas",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"citas"
+					]
+				},
+				"description": "Obtiene la lista completa de citas almacenadas en la base de datos MariaDB."
+			},
+			"response": []
+		},
+		{
+			"name": "2. Buscar cita por ID existente",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code es 200 OK\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Cita contiene campos obligatorios\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property(\"id\");",
+							"    pm.expect(jsonData).to.have.property(\"fecha_cita\");",
+							"    pm.expect(jsonData).to.have.property(\"hora_cita\");",
+							"    pm.expect(jsonData).to.have.property(\"paciente\");",
+							"    pm.expect(jsonData).to.have.property(\"estado\");",
+							"    pm.expect(jsonData).to.have.property(\"monto\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/api/citas/1",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"citas",
+						"1"
+					]
+				},
+				"description": "Busca y devuelve la cita con ID 1."
+			},
+			"response": []
+		},
+		{
+			"name": "3. Buscar cita por ID inexistente (404 Not Found)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code es 404 Not Found\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});",
+							"",
+							"pm.test(\"Retorna mensaje de error descriptivo\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.status).to.eql(404);",
+							"    pm.expect(jsonData.mensaje).to.include(\"No se encontró\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/api/citas/9999",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"citas",
+						"9999"
+					]
+				},
+				"description": "Intenta buscar una cita con ID que no existe para verificar el manejo de error 404."
+			},
+			"response": []
+		},
+		{
+			"name": "4. Registrar nueva cita (201 Created)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code es 201 Created\", function () {",
+							"    pm.response.to.have.status(201);",
+							"});",
+							"",
+							"pm.test(\"Cabecera Location presente\", function () {",
+							"    pm.response.to.have.header(\"Location\");",
+							"});",
+							"",
+							"pm.test(\"Cita creada con ID autoincremental\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.id).to.be.a(\"number\");",
+							"    pm.expect(jsonData.paciente).to.eql(\"Javier Morales\");",
+							"    pm.expect(jsonData.estado).to.eql(\"pendiente\");",
+							"    pm.environment.set(\"nuevaCitaId\", jsonData.id);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"fecha_cita\": \"2026-11-15\",\n  \"hora_cita\": \"10:30:00\",\n  \"paciente\": \"Javier Morales\",\n  \"estado\": \"pendiente\",\n  \"monto\": 140.00\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/citas",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"citas"
+					]
+				},
+				"description": "Crea una nueva cita con datos válidos."
+			},
+			"response": []
+		},
+		{
+			"name": "5. Registrar cita con validaciones fallidas (400 Bad Request)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code es 400 Bad Request\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Detecta errores de validación en monto y estado\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.status).to.eql(400);",
+							"    pm.expect(jsonData.errores).to.have.property(\"monto\");",
+							"    pm.expect(jsonData.errores).to.have.property(\"estado\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"fecha_cita\": \"2026-11-20\",\n  \"hora_cita\": \"11:00:00\",\n  \"paciente\": \"\",\n  \"estado\": \"cancelado\",\n  \"monto\": -25.00\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/citas",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"citas"
+					]
+				},
+				"description": "Envía campos inválidos (paciente vacío, estado no permitido 'cancelado' y monto negativo) para comprobar que la API responde con 400 Bad Request y detalla cada error."
+			},
+			"response": []
+		},
+		{
+			"name": "6. Actualizar cita existente (200 OK)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code es 200 OK\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Datos de cita actualizados correctamente\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.id).to.eql(1);",
+							"    pm.expect(jsonData.estado).to.eql(\"atendido\");",
+							"    pm.expect(jsonData.monto).to.eql(95.00);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"fecha_cita\": \"2026-10-27\",\n  \"hora_cita\": \"08:00:00\",\n  \"paciente\": \"Ana Torres\",\n  \"estado\": \"atendido\",\n  \"monto\": 95.00\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/citas/1",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"citas",
+						"1"
+					]
+				},
+				"description": "Actualiza la cita con ID 1 cambiando su estado a 'atendido' y ajustando su monto."
+			},
+			"response": []
+		},
+		{
+			"name": "7. Actualizar cita inexistente (404 Not Found)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code es 404 Not Found\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"fecha_cita\": \"2026-11-20\",\n  \"hora_cita\": \"16:00:00\",\n  \"paciente\": \"Paciente Fantasma\",\n  \"estado\": \"pendiente\",\n  \"monto\": 100.00\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/citas/9999",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"citas",
+						"9999"
+					]
+				},
+				"description": "Intenta actualizar una cita inexistente."
+			},
+			"response": []
+		},
+		{
+			"name": "8. Eliminar cita (200 OK)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code es 200 OK\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Mensaje de confirmación recibido\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.mensaje).to.include(\"eliminada\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/api/citas/21",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"citas",
+						"21"
+					]
+				},
+				"description": "Elimina la cita creada de prueba (ID 21 o el ID generado). No elimina las 20 citas originales."
+			},
+			"response": []
+		},
+		{
+			"name": "9. Eliminar cita inexistente (404 Not Found)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code es 404 Not Found\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/api/citas/9999",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"citas",
+						"9999"
+					]
+				},
+				"description": "Intenta eliminar una cita inexistente para verificar el 404."
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	]
+}
